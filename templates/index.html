@@ -4,325 +4,535 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TOOLCDVIP | MÂY TERMINAL</title>
+<meta name="theme-color" content="#020a05">
+<title>TOOLCDVIP v3.0 | MÂY</title>
+
 <style>
-*{box-sizing:border-box}
 :root{
- --green:#00ff88;
- --green2:#00bd68;
- --bg:#020805;
- --panel:#06130c;
- --border:#10552e;
+ --green:#00ff78;
+ --green2:#00c95d;
+ --dark:#020805;
+ --panel:#04130a;
+ --line:#087d3d;
+ --text:#b5ffd0;
+ --red:#ff7777;
+ --red-soft:#ffaaaa;
+ --red-bg:#3b1010;
 }
+*{box-sizing:border-box}
 body{
- margin:0;background:var(--bg);color:var(--green);
+ margin:0;background:var(--dark);color:var(--text);
  font-family:Consolas,"Courier New",monospace;
- min-height:100vh;
- background-image:
- linear-gradient(rgba(0,255,100,.035) 1px,transparent 1px),
- linear-gradient(90deg,rgba(0,255,100,.025) 1px,transparent 1px);
- background-size:25px 25px;
+ min-height:100vh;overflow-x:hidden;
 }
-body:after{
- content:"";position:fixed;inset:0;pointer-events:none;
- background:repeating-linear-gradient(
- transparent 0px,rgba(0,255,100,.025) 1px,
- transparent 3px,transparent 5px);
+#matrix{
+ position:fixed;inset:0;width:100%;height:100%;
+ z-index:-2;opacity:.15;pointer-events:none;
 }
-header{
- text-align:center;padding:28px 12px;
- background:linear-gradient(180deg,#061b0e,#020805);
- border-bottom:1px solid var(--border);
- box-shadow:0 5px 25px #00ff8818;
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;
+ pointer-events:none;
+ background:radial-gradient(ellipse at center,#06301955,transparent 75%);
 }
-header h1{
- margin:0;font-size:clamp(30px,7vw,48px);
- letter-spacing:7px;color:var(--green);
- text-shadow:0 0 8px var(--green),0 0 25px #00ff8877;
+button,input{font-family:inherit}
+button{color:inherit}
+::selection{background:var(--green);color:#001b09}
+
+/* HEADER */
+.topbar{
+ min-height:38px;padding:8px 18px;display:flex;
+ justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;background:#03170b;
+ border-bottom:1px solid var(--line);
+ color:var(--green);font-size:11px;
 }
-header p{font-size:12px;color:#72c99a;letter-spacing:2px}
-.status{font-size:11px;color:#00bd68}
-.dot{
- display:inline-block;width:7px;height:7px;
- border-radius:50%;background:var(--green);
- box-shadow:0 0 9px var(--green);margin-right:7px;
+.topbar-right{display:flex;gap:16px;flex-wrap:wrap}
+.online-dot{
+ display:inline-block;width:8px;height:8px;
+ background:var(--green);border-radius:50%;
+ box-shadow:0 0 12px var(--green);
+ margin-right:7px;animation:pulse 1.5s infinite;
 }
-.container{max-width:1000px;margin:auto;padding:18px}
-.panel{
- background:rgba(4,17,9,.95);
- border:1px solid var(--border);
- border-radius:5px;padding:18px;margin-bottom:16px;
- box-shadow:0 0 15px #00ff880a;
+@keyframes pulse{50%{opacity:.35;box-shadow:0 0 2px var(--green)}}
+.hero{
+ position:relative;text-align:center;padding:28px 15px 23px;
+ border-bottom:1px solid var(--line);
+ background:linear-gradient(180deg,#062411,#020805);
+ overflow:hidden;
 }
-h2{
- font-size:14px;color:var(--green);
- border-bottom:1px solid #14552e;
- padding-bottom:12px;margin-top:0;
- letter-spacing:1px;
+.hero:before,.hero:after{
+ content:"";position:absolute;top:50%;width:24%;height:1px;
+ background:linear-gradient(90deg,transparent,var(--green));
+ box-shadow:0 0 12px var(--green);
 }
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-button{
- font-family:inherit;cursor:pointer;
- border:1px solid #126039;
- background:#061b0e;color:#69e9a1;
- padding:13px 8px;border-radius:3px;
- font-size:12px;transition:.2s;
+.hero:before{left:0}
+.hero:after{right:0;transform:rotate(180deg)}
+.logo{
+ margin:0;font-size:clamp(35px,8vw,68px);
+ font-weight:1000;letter-spacing:5px;color:var(--green);
+ text-shadow:0 0 8px var(--green),0 0 25px #00ff7888;
+ animation:logoGlow 3s infinite alternate;
 }
-button:hover,button.active{
- background:#0b3b20;color:#fff;
- border-color:var(--green);
- box-shadow:0 0 12px #00ff8844;
+@keyframes logoGlow{to{text-shadow:0 0 14px var(--green),0 0 40px #00ff78aa}}
+.glitch{position:relative;display:inline-block}
+.glitch:before,.glitch:after{
+ content:attr(data-text);position:absolute;inset:0;
+ opacity:.4;pointer-events:none;
 }
-input{
- width:100%;padding:15px;margin:12px 0;
- background:#010704;border:1px solid #176139;
- color:var(--green);font:14px Consolas,monospace;
- outline:none;border-radius:3px;
+.glitch:before{color:#00d9ff;transform:translate(2px,-1px);clip-path:inset(10% 0 65% 0)}
+.glitch:after{color:#baff00;transform:translate(-2px,1px);clip-path:inset(65% 0 10% 0)}
+.subtitle{color:#6dffab;letter-spacing:3px;font-size:clamp(12px,2.4vw,19px);font-weight:bold;margin:5px 0}
+.tagline{font-size:11px;color:#7fc89a;letter-spacing:2px}
+
+/* MAIN */
+.container{max-width:1450px;margin:auto;padding:15px}
+.section-title{
+ color:var(--green);font-size:14px;font-weight:bold;
+ letter-spacing:1px;margin:0 0 13px;padding-bottom:10px;
+ border-bottom:1px solid #12532e;
 }
-input:focus{box-shadow:0 0 12px #00ff8833}
-input::placeholder{color:#397653}
-.primary{
- width:100%;background:#06351b;
- border:1px solid var(--green);
- color:var(--green);font-weight:bold;
- padding:15px;letter-spacing:2px;
+.frame{
+ position:relative;background:linear-gradient(145deg,#06180c,#020805);
+ border:1px solid var(--line);padding:16px;margin-bottom:15px;
+ box-shadow:0 0 15px #00ff7810,inset 0 0 18px #00ff7808;
+ clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
 }
-.primary:hover{background:#08743a}
-.primary:disabled{opacity:.5;cursor:wait}
-.small{font-size:11px;color:#568568;line-height:1.6}
-#output{
- min-height:110px;white-space:pre-wrap;
- overflow-wrap:anywhere;line-height:1.7;
- font-size:13px;color:#8dffb8;
+.frame:before{
+ content:"";position:absolute;top:0;left:0;width:70px;height:2px;
+ background:var(--green);box-shadow:0 0 12px var(--green);
 }
-.result-row{
- padding:10px 0;border-bottom:1px solid #10351f;
- animation:appear .25s ease;
+.frame:after{
+ content:"";position:absolute;bottom:0;right:0;width:70px;height:2px;
+ background:var(--green);box-shadow:0 0 12px var(--green);
 }
-.result-key{color:#00ff88;font-weight:bold}
-.result-value{color:#b5ffce;overflow-wrap:anywhere}
-.terminal-head{
- display:flex;justify-content:space-between;
- gap:10px;flex-wrap:wrap;
- color:#55b77d;font-size:10px;margin-bottom:12px;
+.layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:15px;align-items:start}
+.sidebar,.main-area{min-width:0}
+
+/* MENU */
+.menu-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:9px;margin-bottom:15px}
+.menu-btn{
+ min-height:91px;position:relative;background:linear-gradient(150deg,#062513,#020905);
+ border:1px solid #087d3d;color:#91ffc0;padding:12px 5px;
+ cursor:pointer;overflow:hidden;transition:.25s;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
 }
-.cursor{
- display:inline-block;width:8px;height:15px;
- background:var(--green);vertical-align:middle;
- animation:blink .7s infinite;
+.menu-btn:before{
+ content:"";position:absolute;left:-100%;top:0;height:100%;width:60%;
+ background:linear-gradient(90deg,transparent,#00ff7825,transparent);
+ transform:skewX(-20deg);transition:.5s;
 }
+.menu-btn:hover:before{left:150%}
+.menu-btn:hover,.menu-btn.active{
+ background:#06401d;color:#fff;border-color:var(--green);
+ box-shadow:0 0 17px #00ff7855,inset 0 0 12px #00ff7822;
+ transform:translateY(-3px);
+}
+.menu-btn.active{outline:1px solid #00ff7880}
+.menu-icon{font-size:24px;color:var(--green);text-shadow:0 0 12px var(--green)}
+.menu-name{font-size:12px;font-weight:bold;text-align:center}
+.menu-number{font-size:9px;color:#4fbd7b}
+
+/* SIDEBAR */
+.info-line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #0b3019;font-size:12px}
+.info-line span:first-child{color:#8ebba0}
+.info-line strong{color:var(--green);text-align:right}
+.meter{height:5px;background:#092313;margin-top:12px;overflow:hidden}
+.meter div{height:100%;width:70%;background:var(--green);box-shadow:0 0 12px var(--green);animation:meterMove 3s ease-in-out infinite alternate}
+@keyframes meterMove{to{width:95%}}
+.wave{display:flex;align-items:end;gap:3px;height:30px;margin-top:10px}
+.wave i{display:block;width:5px;height:30%;background:var(--green);box-shadow:0 0 6px #00ff78;animation:wave 1s infinite alternate}
+.wave i:nth-child(2n){animation-delay:.3s}
+.wave i:nth-child(3n){animation-delay:.6s}
+@keyframes wave{to{height:100%}}
+.big-number{color:var(--green);font-size:26px;font-weight:bold;text-shadow:0 0 10px #00ff7866}
+.mini-map{width:100%;height:90px;margin-top:8px;display:flex;align-items:center;justify-content:center;color:#00b85c;font-size:38px;opacity:.6}
+.brand-box{text-align:center;line-height:1.8;font-size:12px}
+.brand-box strong{color:var(--green);font-size:17px}
+
+/* SEARCH */
+.terminal-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#65c88c;font-size:10px;margin-bottom:13px}
+.input-area{display:flex;gap:10px;align-items:stretch}
+.input-wrap{display:flex;align-items:center;flex:1;min-width:0;border:1px solid var(--green);background:#010704;box-shadow:0 0 12px #00ff781b}
+.prompt{color:var(--green);padding:0 13px;font-size:20px}
+input{width:100%;min-width:0;padding:16px 8px;border:0;outline:0;background:transparent;color:#baffd0;font-size:14px}
+input::placeholder{color:#4c815e}
+.execute{border:1px solid var(--green);background:#075021;color:#d4ffe1;padding:0 22px;min-width:190px;font-size:12px;font-weight:bold;letter-spacing:1px;cursor:pointer;box-shadow:0 0 13px #00ff7833;transition:.2s}
+.execute:hover{background:#0a7730;box-shadow:0 0 22px #00ff7888}
+.execute:disabled{opacity:.5;cursor:wait}
+.hint{font-size:11px;color:#6ca982;margin:12px 0 0}
+
+/* OUTPUT */
+.output-frame{min-height:330px}
+.output-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.output-status{font-size:11px;color:#79d99b}
+#output{min-height:240px;padding:15px;background:#010704;border:1px solid #10552c;color:#9dffba;font-size:13px;line-height:1.8;overflow-wrap:anywhere;box-shadow:inset 0 0 22px #00ff7808}
+.boot-line{color:#72e89b}
+.result-row{padding:8px 4px;border-bottom:1px solid #0b2917;opacity:0}
+.result-key{color:#00ff78;font-weight:bold}
+.result-value{color:#c3ffd5;overflow-wrap:anywhere}
+.result-heading{color:#6dffab;padding:9px 4px;border-bottom:1px solid #176338;font-weight:bold}
+
+/* MÀU TRẠNG THÁI */
+.result-value.is-missing{
+ color:var(--red-soft)!important;
+ text-shadow:0 0 7px #ff777733;
+}
+.result-value.is-error,.error-line{
+ color:var(--red)!important;
+ text-shadow:0 0 8px #ff444455;
+}
+.result-value.is-success{color:#c3ffd5}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--green);vertical-align:middle;box-shadow:0 0 10px var(--green);animation:blink .7s infinite}
 @keyframes blink{50%{opacity:0}}
-@keyframes appear{
- from{opacity:0;transform:translateY(5px)}
- to{opacity:1;transform:translateY(0)}
+.footer{text-align:center;border-top:1px solid #12532e;padding:15px;color:#4b9868;font-size:10px;letter-spacing:1px}
+.footer span{color:var(--green)}
+
+/* RESPONSIVE */
+@media(max-width:1050px){
+ .menu-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .layout{grid-template-columns:240px minmax(0,1fr)}
 }
-@media(max-width:600px){
- .container{padding:10px}
- .grid{grid-template-columns:repeat(2,1fr)}
- .panel{padding:13px}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sidebar .frame{margin:0}
+ .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .menu-btn{min-height:85px}
+ .input-area{flex-direction:column}
+ .execute{min-height:48px}
+ .hero:before,.hero:after{display:none}
+}
+@media(max-width:390px){
+ .container{padding:8px}
+ .menu-name{font-size:10px}
+ .menu-icon{font-size:21px}
+ .sidebar{grid-template-columns:1fr}
+ .topbar{font-size:9px}
 }
 </style>
 </head>
+
 <body>
-<header>
- <h1>TOOLCDVIP</h1>
- <p>MÂY // GHOSTTRACK PRO</p>
- <div class="status"><span class="dot"></span>SYSTEM ONLINE · PUBLIC OSINT</div>
+<canvas id="matrix"></canvas>
+
+<div class="topbar">
+ <div><span class="online-dot"></span>HỆ THỐNG: ĐANG HOẠT ĐỘNG</div>
+ <div class="topbar-right">
+  <span id="clock">ĐANG ĐỒNG BỘ...</span>
+  <span>TOOLCDVIP v3.0</span>
+ </div>
+</div>
+
+<header class="hero">
+ <h1 class="logo glitch" data-text="TOOLCDVIP">TOOLCDVIP</h1>
+ <div class="subtitle">MÂY - GHOSTTRACK PRO</div>
+ <div class="tagline">TRA CỨU DỮ LIỆU CÔNG KHAI · AN TOÀN · CHÍNH XÁC</div>
 </header>
 
 <main class="container">
- <section class="panel">
-  <div class="terminal-head">
-   <span>ROOT@TOOLCDVIP:~# MENU</span>
-   <span>9 MODULES LOADED</span>
-  </div>
-  <h2>[ SELECT MODULE ]</h2>
-  <div class="grid" id="menu">
-   <button data-type="ip">[01] IP LOOKUP</button>
-   <button data-type="myip">[02] MY IP</button>
-   <button data-type="phone">[03] PHONE CHECK</button>
-   <button data-type="username">[04] USERNAME</button>
-   <button data-type="email">[05] EMAIL CHECK</button>
-   <button data-type="dns">[06] DNS LOOKUP</button>
-   <button data-type="rdap">[07] RDAP LOOKUP</button>
-   <button data-type="ssl">[08] SSL CHECK</button>
-   <button data-type="history">[09] HISTORY</button>
+ <section class="frame">
+  <h2 class="section-title">◆ TRUNG TÂM CHỨC NĂNG</h2>
+  <div class="menu-grid" id="menu">
+   <button class="menu-btn" data-type="ip"><span class="menu-icon">◎</span><span class="menu-name">Tra cứu IP</span><span class="menu-number">MODULE 01</span></button>
+   <button class="menu-btn" data-type="myip"><span class="menu-icon">◉</span><span class="menu-name">IP của tôi</span><span class="menu-number">MODULE 02</span></button>
+   <button class="menu-btn" data-type="phone"><span class="menu-icon">☎</span><span class="menu-name">Số điện thoại</span><span class="menu-number">MODULE 03</span></button>
+   <button class="menu-btn" data-type="username"><span class="menu-icon">♙</span><span class="menu-name">Tài khoản Username</span><span class="menu-number">MODULE 04</span></button>
+   <button class="menu-btn" data-type="email"><span class="menu-icon">✉</span><span class="menu-name">Kiểm tra Email</span><span class="menu-number">MODULE 05</span></button>
+   <button class="menu-btn" data-type="dns"><span class="menu-icon">▤</span><span class="menu-name">Tra cứu DNS</span><span class="menu-number">MODULE 06</span></button>
+   <button class="menu-btn" data-type="rdap"><span class="menu-icon">◎</span><span class="menu-name">WHOIS / RDAP</span><span class="menu-number">MODULE 07</span></button>
+   <button class="menu-btn" data-type="ssl"><span class="menu-icon">⬡</span><span class="menu-name">Kiểm tra SSL</span><span class="menu-number">MODULE 08</span></button>
+   <button class="menu-btn" data-type="history"><span class="menu-icon">◷</span><span class="menu-name">Lịch sử tra cứu</span><span class="menu-number">MODULE 09</span></button>
   </div>
  </section>
 
- <section class="panel">
-  <div class="terminal-head">
-   <span>ROOT@TOOLCDVIP:~# INPUT</span>
-   <span>AWAITING COMMAND</span>
-  </div>
-  <h2 id="selectedTitle">[ SYSTEM READY ]</h2>
-  <input id="value" placeholder="Nhập dữ liệu cần kiểm tra..." autocomplete="off">
-  <button class="primary" id="searchBtn">EXECUTE COMMAND</button>
-  <p class="small">Chỉ kiểm tra dữ liệu công khai hoặc dữ liệu bạn được phép sử dụng.</p>
- </section>
+ <div class="layout">
+  <aside class="sidebar">
+   <section class="frame">
+    <h2 class="section-title">◆ THÔNG TIN HỆ THỐNG</h2>
+    <div class="info-line"><span>Trạng thái</span><strong>● Hoạt động</strong></div>
+    <div class="info-line"><span>Phiên bản</span><strong>v3.0 PRO</strong></div>
+    <div class="info-line"><span>Người dùng</span><strong>Khách truy cập</strong></div>
+    <div class="info-line"><span>Máy chủ</span><strong>Render Cloud</strong></div>
+    <div class="info-line"><span>Thời gian</span><strong id="uptimeClock">--:--:--</strong></div>
+    <div class="meter"><div></div></div>
+    <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   </section>
 
- <section class="panel">
-  <div class="terminal-head">
-   <span>ROOT@TOOLCDVIP:~# OUTPUT</span>
-   <span id="outputStatus">WAITING...</span>
+   <section class="frame">
+    <h2 class="section-title">◆ THỐNG KÊ PHIÊN</h2>
+    <div class="info-line"><span>Module</span><strong>09</strong></div>
+    <div class="info-line"><span>Yêu cầu trong phiên</span><strong id="requestCount">0</strong></div>
+    <div class="info-line"><span>Trạng thái API</span><strong id="apiStatus">Sẵn sàng</strong></div>
+    <div class="mini-map">◈</div>
+    <p class="hint">Dữ liệu thống kê hiển thị trong phiên trình duyệt hiện tại.</p>
+   </section>
+
+   <section class="frame brand-box">
+    <strong>≪ TOOLCDVIP ≫</strong><br>
+    MÂY - GHOSTTRACK PRO<br>
+    PUBLIC DATA ONLY
+   </section>
+  </aside>
+
+  <div class="main-area">
+   <section class="frame">
+    <div class="terminal-bar"><span>ROOT@TOOLCDVIP:~# INPUT</span><span>COMMAND INTERFACE</span></div>
+    <h2 class="section-title" id="selectedTitle">◆ CHỌN CHỨC NĂNG ĐỂ BẮT ĐẦU</h2>
+    <div class="input-area">
+     <div class="input-wrap" id="inputWrap">
+      <span class="prompt">&gt;</span>
+      <input id="value" placeholder="Nhập dữ liệu cần tra cứu..." autocomplete="off">
+     </div>
+     <button class="execute" id="searchBtn">⚡ BẮT ĐẦU TRA CỨU »</button>
+    </div>
+    <p class="hint">ⓘ Chỉ kiểm tra dữ liệu công khai hoặc dữ liệu bạn được phép kiểm tra.</p>
+   </section>
+
+   <section class="frame output-frame">
+    <div class="output-head">
+     <h2 class="section-title">◆ KẾT QUẢ TRA CỨU</h2>
+     <span class="output-status" id="outputStatus">● ĐANG CHỜ LỆNH</span>
+    </div>
+    <div id="output">
+     <span class="boot-line">[SYSTEM] Khởi tạo TOOLCDVIP...</span><br>
+     <span class="boot-line">[SYSTEM] Giao diện đã sẵn sàng.</span><br>
+     <span class="boot-line">[SYSTEM] Vui lòng chọn chức năng và nhập dữ liệu.</span><br>
+     <span class="cursor"></span>
+    </div>
+   </section>
   </div>
-  <h2>[ TERMINAL OUTPUT ]</h2>
-  <div id="output">TOOLCDVIP SYSTEM INITIALIZED...
-Chọn một module để bắt đầu.<span class="cursor"></span></div>
- </section>
+ </div>
 </main>
 
+<footer class="footer">
+ <span>TOOLCDVIP v3.0</span> |
+ OSINT TOOL - PUBLIC DATA ONLY |
+ BY MÂY
+</footer>
+
 <script>
+// MATRIX BACKGROUND
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+let fontSize=14,columns,drops;
+
+function resizeMatrix(){
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+ columns=Math.floor(canvas.width/fontSize);
+ drops=Array(columns).fill(1);
+}
+resizeMatrix();
+window.addEventListener("resize",resizeMatrix);
+
+setInterval(()=>{
+ ctx.fillStyle="rgba(2,8,5,0.09)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#00ff78";
+ ctx.font=fontSize+"px monospace";
+ for(let i=0;i<drops.length;i++){
+  const char=String.fromCharCode(0x30A0+Math.random()*96);
+  ctx.fillText(char,i*fontSize,drops[i]*fontSize);
+  if(drops[i]*fontSize>canvas.height && Math.random()>.975)drops[i]=0;
+  drops[i]++;
+ }
+},55);
+
+// CLOCK
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=now.toLocaleString("vi-VN");
+ document.getElementById("uptimeClock").textContent=now.toLocaleTimeString("vi-VN");
+}
+updateClock();
+setInterval(updateClock,1000);
+
+// APP
 const titles={
- ip:"IP INTELLIGENCE",
- myip:"PUBLIC IP DETECTION",
- phone:"PHONE NUMBER METADATA",
- username:"PUBLIC USERNAME CHECK",
- email:"EMAIL VALIDATION",
- dns:"DNS RECORD LOOKUP",
- rdap:"RDAP DOMAIN LOOKUP",
- ssl:"SSL CERTIFICATE CHECK",
- history:"SEARCH HISTORY"
+ ip:"TRA CỨU THÔNG TIN IP",
+ myip:"KIỂM TRA IP CÔNG KHAI CỦA TÔI",
+ phone:"KIỂM TRA THÔNG TIN SỐ ĐIỆN THOẠI",
+ username:"KIỂM TRA TÀI KHOẢN USERNAME CÔNG KHAI",
+ email:"KIỂM TRA ĐỊA CHỈ EMAIL",
+ dns:"TRA CỨU BẢN GHI DNS",
+ rdap:"TRA CỨU WHOIS / RDAP",
+ ssl:"KIỂM TRA CHỨNG CHỈ SSL",
+ history:"LỊCH SỬ TRA CỨU"
 };
 
 let selected="";
-let typingTimer=null;
+let requestCount=0;
+let typingToken=0;
+
 const value=document.getElementById("value");
 const output=document.getElementById("output");
 const title=document.getElementById("selectedTitle");
 const searchBtn=document.getElementById("searchBtn");
 const outputStatus=document.getElementById("outputStatus");
+const apiStatus=document.getElementById("apiStatus");
 
-function typeText(text,element,delay=12){
- clearInterval(typingTimer);
- element.textContent="";
- let i=0;
- typingTimer=setInterval(()=>{
-  element.textContent+=text.charAt(i);
-  i++;
-  if(i>=text.length){
-   clearInterval(typingTimer);
-   element.innerHTML="";
-   element.textContent=text;
-  }
- },delay);
+function setStatus(text){
+ outputStatus.textContent="● "+text;
 }
 
-function terminalMessage(text){
- clearInterval(typingTimer);
- output.textContent="";
+function showTyping(text,delay=15,isError=false){
+ const token=++typingToken;
+ output.replaceChildren();
  const line=document.createElement("span");
- output.appendChild(line);
+ line.className=isError?"error-line":"boot-line";
  const cursor=document.createElement("span");
  cursor.className="cursor";
- output.appendChild(cursor);
+ output.append(line,cursor);
  let i=0;
- typingTimer=setInterval(()=>{
-  line.textContent+=text.charAt(i++);
-  if(i>=text.length){
-   clearInterval(typingTimer);
-   cursor.remove();
-  }
- },15);
+ function step(){
+  if(token!==typingToken)return;
+  if(i<text.length){
+   line.textContent+=text.charAt(i++);
+   setTimeout(step,delay);
+  }else cursor.remove();
+ }
+ step();
 }
 
-document.querySelectorAll("#menu button").forEach(button=>{
- button.addEventListener("click",()=>{
-  selected=button.dataset.type;
-  document.querySelectorAll("#menu button")
-   .forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-  title.textContent="[ "+titles[selected]+" ]";
-  value.style.display=selected==="history"?"none":"block";
-  searchBtn.style.display=selected==="history"?"none":"block";
-  value.value="";
-  outputStatus.textContent="READY";
-  terminalMessage("> MODULE "+selected.toUpperCase()+" LOADED...\n> SYSTEM READY.");
+function addMenuEvents(){
+ document.querySelectorAll(".menu-btn").forEach(button=>{
+  button.addEventListener("click",()=>{
+   selected=button.dataset.type;
+   document.querySelectorAll(".menu-btn").forEach(b=>b.classList.remove("active"));
+   button.classList.add("active");
+   title.textContent="◆ "+titles[selected];
+   value.style.display=selected==="history"?"none":"block";
+   document.getElementById("inputWrap").style.display=selected==="history"?"none":"flex";
+   searchBtn.style.display=selected==="history"?"none":"block";
+   value.value="";
+   setStatus("ĐÃ CHỌN MODULE");
+   showTyping("> MODULE "+titles[selected]+"\n> MODULE ĐÃ KÍCH HOẠT.\n> SẴN SÀNG NHẬN DỮ LIỆU.");
+   if(selected==="history")loadHistory();
+   else value.focus();
+  });
  });
-});
+}
 
-function render(data){
- clearInterval(typingTimer);
- output.innerHTML="";
+// XÁC ĐỊNH MÀU THEO NỘI DUNG
+function getResultType(text){
+ const s=String(text).toLowerCase().normalize("NFC");
 
- function add(obj,depth=0){
-  if(obj===null || obj===undefined)return;
+ const missing=[
+  "không tìm thấy","không tồn tại","không có dữ liệu",
+  "không có tài khoản","không tìm được","not found",
+  "user not found","account not found","profile not found",
+  "no results","no result","không có kết quả"
+ ];
 
-  if(typeof obj==="object"){
-   Object.entries(obj).forEach(([key,val])=>{
-    if(val===null || val===undefined)return;
+ const errors=[
+  "system error","lỗi máy chủ","lỗi hệ thống",
+  "tra cứu thất bại","request failed","internal server error",
+  "service unavailable","connection error"
+ ];
 
-    if(typeof val==="object"){
-     const heading=document.createElement("div");
-     heading.className="result-row result-key";
-     heading.textContent="[ "+key+" ]";
-     output.appendChild(heading);
-     add(val,depth+1);
-    }else{
-     const row=document.createElement("div");
-     row.className="result-row";
+ const success=[
+  "thành công","đã xác minh","đang hoạt động",
+  "success","active","valid"
+ ];
 
-     const k=document.createElement("div");
-     k.className="result-key";
-     k.textContent="> "+key;
+ if(missing.some(word=>s.includes(word)))return "missing";
+ if(errors.some(word=>s.includes(word)))return "error";
+ if(success.some(word=>s.includes(word)))return "success";
+ return "normal";
+}
 
-     const v=document.createElement("div");
-     v.className="result-value";
-     v.textContent=String(val);
+// Chuyển dữ liệu thành các dòng an toàn
+function flatten(data,path="",rows=[]){
+ if(data===null||data===undefined)return rows;
+ if(Array.isArray(data)){
+  data.forEach((item,index)=>flatten(item,path?path+" ["+(index+1)+"]":"["+(index+1)+"]",rows));
+ }else if(typeof data==="object"){
+  Object.entries(data).forEach(([key,val])=>{
+   const next=path?path+" / "+key:key;
+   if(val!==null&&typeof val==="object"){
+    rows.push({heading:next});
+    flatten(val,next,rows);
+   }else{
+    rows.push({key:next,value:String(val)});
+   }
+  });
+ }else{
+  rows.push({key:path||"Kết quả",value:String(data)});
+ }
+ return rows;
+}
 
-     row.append(k,v);
-     output.appendChild(row);
-    }
-   });
+// Hiệu ứng từng ký tự cho kết quả
+async function render(data){
+ const token=++typingToken;
+ output.replaceChildren();
+ const rows=flatten(data);
+
+ if(!rows.length){
+  showTyping("> KHÔNG CÓ DỮ LIỆU TRẢ VỀ.",15,true);
+  return;
+ }
+
+ for(const item of rows){
+  if(token!==typingToken)return;
+
+  const row=document.createElement("div");
+  if(item.heading){
+   row.className="result-heading";
+   row.textContent="◆ "+item.heading;
+   output.appendChild(row);
   }else{
-   output.textContent=String(obj);
+   row.className="result-row";
+   const key=document.createElement("div");
+   key.className="result-key";
+   key.textContent="> "+item.key;
+
+   const val=document.createElement("div");
+   val.className="result-value";
+   val.textContent=item.value;
+
+   const resultType=getResultType(item.value);
+   if(resultType==="missing")val.classList.add("is-missing");
+   if(resultType==="error")val.classList.add("is-error");
+   if(resultType==="success")val.classList.add("is-success");
+
+   row.append(key,val);
+   output.appendChild(row);
   }
+  row.style.opacity="1";
+  output.scrollTop=output.scrollHeight;
+  await wait(45);
  }
- add(data);
- typeRows();
+ const done=document.createElement("div");
+ done.className="result-heading";
+ done.textContent="◆ HOÀN TẤT TRA CỨU";
+ output.appendChild(done);
 }
 
-function typeRows(){
- const rows=[...output.querySelectorAll(".result-row")];
- rows.forEach(row=>{
-  const original=row.textContent;
-  row.style.visibility="hidden";
-  row.dataset.full=original;
- });
- let i=0;
- function next(){
-  if(i>=rows.length)return;
-  const row=rows[i++];
-  row.style.visibility="visible";
-  row.style.opacity="0";
-  row.animate(
-   [{opacity:0,transform:"translateY(5px)"},
-    {opacity:1,transform:"translateY(0)"}],
-   {duration:300,fill:"forwards"}
-  );
-  setTimeout(next,90);
- }
- next();
+function wait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
 }
 
+// GỌI API GIỮ NGUYÊN TỪ SERVER.PY
 async function run(){
  if(!selected)return;
-
  if(selected==="history"){
   await loadHistory();
   return;
  }
 
  const text=value.value.trim();
- if(selected!=="myip" && !text){
-  terminalMessage("> ERROR: INPUT REQUIRED.");
+ if(selected!=="myip"&&!text){
+  showTyping("> LỖI: VUI LÒNG NHẬP DỮ LIỆU.",15,true);
   return;
  }
 
  searchBtn.disabled=true;
- searchBtn.textContent="EXECUTING...";
- outputStatus.textContent="PROCESSING";
- terminalMessage("> CONNECTING TO PUBLIC DATA SOURCES...\n> PROCESSING REQUEST...\n> PLEASE WAIT.");
+ searchBtn.textContent="ĐANG XỬ LÝ...";
+ setStatus("ĐANG TRUY VẤN");
+ apiStatus.textContent="Đang xử lý";
+
+ showTyping("> TOOLCDVIP INITIALIZING...\n> ĐANG KẾT NỐI NGUỒN DỮ LIỆU CÔNG KHAI...\n> ĐANG XỬ LÝ YÊU CẦU...");
 
  try{
   const response=await fetch("/api/lookup",{
@@ -332,36 +542,42 @@ async function run(){
   });
 
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Lookup failed.");
-  if(data.success===false)throw new Error(data.error||"Lookup failed.");
 
-  outputStatus.textContent="COMPLETE";
-  render(data.result);
+  if(!response.ok)throw new Error(data.error||"Tra cứu thất bại.");
+  if(data.success===false)throw new Error(data.error||"Tra cứu thất bại.");
+
+  requestCount++;
+  document.getElementById("requestCount").textContent=requestCount;
+  apiStatus.textContent="Đã phản hồi";
+  setStatus("HOÀN TẤT");
+  await render(data.result);
+
  }catch(error){
-  outputStatus.textContent="ERROR";
-  terminalMessage("> SYSTEM ERROR: "+error.message);
+  apiStatus.textContent="Có lỗi";
+  setStatus("LỖI");
+  showTyping("> SYSTEM ERROR: "+error.message,15,true);
  }finally{
   searchBtn.disabled=false;
-  searchBtn.textContent="EXECUTE COMMAND";
+  searchBtn.textContent="⚡ BẮT ĐẦU TRA CỨU »";
  }
 }
 
 async function loadHistory(){
- outputStatus.textContent="LOADING";
- terminalMessage("> ACCESSING LOCAL SEARCH HISTORY...");
+ setStatus("ĐANG TẢI LỊCH SỬ");
+ showTyping("> ĐANG TRUY XUẤT LỊCH SỬ...");
  try{
   const response=await fetch("/api/history");
-  if(!response.ok)throw new Error("History request failed");
+  if(!response.ok)throw new Error("Không thể tải lịch sử");
   const data=await response.json();
-  outputStatus.textContent="COMPLETE";
+  setStatus("HOÀN TẤT");
   if(!data.length){
-   terminalMessage("> NO SEARCH HISTORY FOUND.");
+   showTyping("> CHƯA CÓ LỊCH SỬ TRA CỨU.");
    return;
   }
-  render(data);
+  await render(data);
  }catch(error){
-  outputStatus.textContent="ERROR";
-  terminalMessage("> ERROR: CANNOT LOAD HISTORY.");
+  setStatus("LỖI");
+  showTyping("> ERROR: "+error.message,15,true);
  }
 }
 
@@ -369,6 +585,7 @@ searchBtn.addEventListener("click",run);
 value.addEventListener("keydown",e=>{
  if(e.key==="Enter")run();
 });
+addMenuEvents();
 </script>
 </body>
 </html>
