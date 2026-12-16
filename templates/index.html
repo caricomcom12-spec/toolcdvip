@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -80,6 +81,52 @@ input::placeholder{color:#4d7488}
 .cursor{display:inline-block;width:8px;height:15px;background:var(--main);vertical-align:middle;animation:pulse .7s infinite}
 .footer{text-align:center;border-top:1px solid #12455a;padding:15px;color:#4f8ba3;font-size:10px}
 
+/* HƯỚNG DẪN SỬ DỤNG */
+.help-trigger{
+ display:inline-flex;align-items:center;gap:7px;
+ border:1px solid var(--main);background:#061827;
+ color:var(--main);padding:8px 13px;font-size:11px;
+ font-weight:bold;cursor:pointer;transition:.2s;
+}
+.help-trigger:hover{background:#0b3042;box-shadow:0 0 12px #00eaff55}
+.help-modal{
+ position:fixed;inset:0;z-index:100;
+ display:none;align-items:center;justify-content:center;
+ padding:16px;background:#000b;
+}
+.help-modal.open{display:flex}
+.help-panel{
+ width:min(900px,100%);max-height:85vh;overflow:auto;
+ background:#061321;border:1px solid var(--main);
+ box-shadow:0 0 28px #00eaff44;padding:18px;
+}
+.help-panel-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;margin-bottom:14px;
+}
+.help-panel-title{margin:0;color:var(--main);font-size:16px}
+.help-close{
+ border:1px solid var(--red);background:#30101a;color:#ffaaaa;
+ padding:7px 12px;cursor:pointer;font-weight:bold;
+}
+.help-table-wrap{overflow-x:auto}
+.help-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.6}
+.help-table th,.help-table td{
+ padding:10px;text-align:left;vertical-align:top;
+ border:1px solid #174257;
+}
+.help-table th{background:#0a2638;color:var(--main)}
+.help-table td{color:#c4ecff}
+.help-table code{
+ color:#ffe1a6;background:#102638;padding:2px 5px;
+ overflow-wrap:anywhere;
+}
+.help-note{color:#83b6ca;font-size:11px;line-height:1.7;margin:13px 0 0}
+@media(max-width:700px){
+ .help-panel{padding:12px;max-height:88vh}
+ .help-table{min-width:650px}
+}
+
 @media(max-width:1050px){
  .menu-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
  .layout{grid-template-columns:240px minmax(0,1fr)}
@@ -118,7 +165,10 @@ input::placeholder{color:#4d7488}
 
 <main class="container">
  <section class="frame toolbar">
-  <h2 class="section-title">◆ TRUNG TÂM CHỨC NĂNG</h2>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <h2 class="section-title" style="flex:1;margin-bottom:13px">◆ TRUNG TÂM CHỨC NĂNG</h2>
+   <button type="button" class="help-trigger" id="helpOpen">ⓘ CÁCH SỬ DỤNG</button>
+  </div>
   <div class="menu-grid" id="menu">
    <button class="menu-btn" data-type="ip"><span class="menu-icon">◎</span><span class="menu-name">Tra cứu IP</span><span class="menu-number">MODULE 01</span></button>
    <button class="menu-btn" data-type="myip"><span class="menu-icon">◉</span><span class="menu-name">IP của tôi</span><span class="menu-number">MODULE 02</span></button>
@@ -131,6 +181,34 @@ input::placeholder{color:#4d7488}
    <button class="menu-btn" data-type="history"><span class="menu-icon">◷</span><span class="menu-name">Lịch sử</span><span class="menu-number">MODULE 09</span></button>
   </div>
  </section>
+
+ <div class="help-modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-panel">
+   <div class="help-panel-head">
+    <h2 class="help-panel-title" id="helpTitle">◆ HƯỚNG DẪN SỬ DỤNG TOOLCDVIP</h2>
+    <button type="button" class="help-close" id="helpClose">✕ ĐÓNG</button>
+   </div>
+   <div class="help-table-wrap">
+    <table class="help-table">
+     <thead>
+      <tr><th>Chức năng</th><th>Dán gì vào ô</th><th>Để làm gì</th></tr>
+     </thead>
+     <tbody>
+      <tr><td><strong>Tra cứu IP</strong></td><td><code>8.8.8.8</code></td><td>Xem vị trí ước chừng và nhà mạng của IP.</td></tr>
+      <tr><td><strong>IP của tôi</strong></td><td>Để trống, bấm nút</td><td>Xem IP công khai bạn đang dùng.</td></tr>
+      <tr><td><strong>Số điện thoại</strong></td><td><code>+84912345678</code> (số ví dụ)</td><td>Xem quốc gia, loại số, có thể cả nhà mạng.</td></tr>
+      <tr><td><strong>Username</strong></td><td><code>tencuaban</code> (không có <code>@</code>)</td><td>Kiểm tra tên đó trên các trang công khai được hỗ trợ.</td></tr>
+      <tr><td><strong>Email</strong></td><td><code>ten@gmail.com</code></td><td>Kiểm tra địa chỉ có đúng dạng, tên miền có nhận thư không.</td></tr>
+      <tr><td><strong>DNS</strong></td><td><code>google.com</code></td><td>Xem tên miền trỏ đi đâu.</td></tr>
+      <tr><td><strong>WHOIS / RDAP</strong></td><td><code>google.com</code></td><td>Xem ngày đăng ký, ngày hết hạn và đơn vị quản lý tên miền (nếu dữ liệu công khai có cung cấp).</td></tr>
+      <tr><td><strong>SSL</strong></td><td><code>google.com</code></td><td>Xem chứng chỉ HTTPS còn hạn không và do ai cấp.</td></tr>
+      <tr><td><strong>Lịch sử</strong></td><td>Không cần dán</td><td>Xem lại các lần tra cứu trước.</td></tr>
+     </tbody>
+    </table>
+   </div>
+   <p class="help-note">ⓘ Lưu ý: Kết quả phụ thuộc vào nguồn dữ liệu công khai và khả năng truy cập của máy chủ. Vị trí IP chỉ mang tính ước chừng; việc không tìm thấy username không khẳng định tài khoản chắc chắn không tồn tại.</p>
+  </div>
+ </div>
 
  <div class="layout">
   <aside class="sidebar">
@@ -171,6 +249,23 @@ input::placeholder{color:#4d7488}
 
 <script>
 const $=id=>document.getElementById(id);
+
+// BẢNG HƯỚNG DẪN
+const helpModal=$("helpModal");
+$("helpOpen").addEventListener("click",()=>{
+ helpModal.classList.add("open");
+ $("helpClose").focus();
+});
+$("helpClose").addEventListener("click",()=>{
+ helpModal.classList.remove("open");
+ $("helpOpen").focus();
+});
+helpModal.addEventListener("click",event=>{
+ if(event.target===helpModal)helpModal.classList.remove("open");
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")helpModal.classList.remove("open");
+});
 
 // NỀN MATRIX
 const canvas=$("matrix"),ctx=canvas.getContext("2d");
