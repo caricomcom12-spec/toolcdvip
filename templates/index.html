@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MÂY - GhostTrack Pro</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b16;color:#eee;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;text-align:center;
+ background:linear-gradient(135deg,#171b38,#35145c);
+ border-bottom:1px solid #6040a0;
+}
+header h1{margin:0;color:#c8a4ff;font-size:32px}
+header p{color:#bbb;font-size:13px}
+.container{max-width:950px;margin:auto;padding:18px}
+.panel{
+ background:#141729;border:1px solid #292e4d;
+ border-radius:14px;padding:18px;margin-bottom:18px;
+}
+h2{font-size:18px;color:#c5a0ff;margin-top:0}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+button{
+ border:1px solid #4a3977;background:#201b3b;
+ color:#eee;padding:14px 8px;border-radius:10px;
+ cursor:pointer;font-size:14px;
+}
+button:hover{background:#39235f}
+button.active{background:#6135a0;border-color:#b58aff}
+input{
+ width:100%;padding:14px;margin:12px 0;
+ border-radius:9px;border:1px solid #454768;
+ background:#090e20;color:white;font-size:15px;
+}
+.primary{
+ width:100%;background:#7543ba;
+ font-weight:bold;border:0;
+}
+#output{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.65;font-size:14px;color:#d5d8ed;
+}
+.result-row{
+ padding:10px 0;border-bottom:1px solid #292e42;
+}
+.result-key{color:#b99aff;font-weight:bold}
+.result-value{overflow-wrap:anywhere}
+.small{font-size:12px;color:#888}
+@media(max-width:450px){
+ .container{padding:12px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ header{padding:18px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>MÂY</h1>
+ <p>GHOSTTRACK PRO · PUBLIC OSINT TOOL</p>
+ <p>TRA CỨU DỮ LIỆU CÔNG KHAI</p>
+</header>
+
+<main class="container">
+ <section class="panel">
+  <h2>Chức năng tra cứu</h2>
+  <div class="grid" id="menu">
+   <button data-type="ip">01 · Tra cứu IP</button>
+   <button data-type="myip">02 · IP của tôi</button>
+   <button data-type="phone">03 · Số điện thoại</button>
+   <button data-type="username">04 · Username</button>
+   <button data-type="email">05 · Email</button>
+   <button data-type="dns">06 · DNS Lookup</button>
+   <button data-type="rdap">07 · WHOIS / RDAP</button>
+   <button data-type="ssl">08 · Kiểm tra SSL</button>
+   <button data-type="history">09 · Lịch sử tra cứu</button>
+  </div>
+ </section>
+
+ <section class="panel" id="searchPanel">
+  <h2 id="selectedTitle">Chọn chức năng để bắt đầu</h2>
+  <input id="value" placeholder="Nhập dữ liệu cần tra cứu..." autocomplete="off">
+  <button class="primary" id="searchBtn">BẮT ĐẦU TRA CỨU</button>
+  <p class="small">Chỉ sử dụng với dữ liệu công khai hoặc dữ liệu bạn được phép kiểm tra.</p>
+ </section>
+
+ <section class="panel">
+  <h2>Kết quả tra cứu</h2>
+  <div id="output">Chưa có kết quả.</div>
+ </section>
+</main>
+
+<script>
+const titles={
+ ip:"Tra cứu thông tin IP",
+ myip:"Xem IP công khai của tôi",
+ phone:"Kiểm tra số điện thoại",
+ username:"Kiểm tra Username",
+ email:"Kiểm tra Email",
+ dns:"Tra cứu DNS",
+ rdap:"WHOIS / RDAP",
+ ssl:"Kiểm tra chứng chỉ SSL",
+ history:"Lịch sử tra cứu"
+};
+
+let selected="";
+
+const value=document.getElementById("value");
+const output=document.getElementById("output");
+const title=document.getElementById("selectedTitle");
+const searchBtn=document.getElementById("searchBtn");
+
+document.querySelectorAll("#menu button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  selected=button.dataset.type;
+  document.querySelectorAll("#menu button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  title.textContent=titles[selected];
+  value.style.display=selected==="history"?"none":"block";
+  searchBtn.style.display=selected==="history"?"none":"block";
+  value.value="";
+  output.textContent="Sẵn sàng tra cứu.";
+ });
+});
+
+function render(data){
+ output.innerHTML="";
+ function add(obj){
+  if(obj===null || obj===undefined)return;
+  if(typeof obj==="object"){
+   Object.entries(obj).forEach(([key,val])=>{
+    if(typeof val==="object" && val!==null){
+     const heading=document.createElement("div");
+     heading.className="result-row result-key";
+     heading.textContent=key;
+     output.appendChild(heading);
+     add(val);
+    }else{
+     const row=document.createElement("div");
+     row.className="result-row";
+     const k=document.createElement("div");
+     k.className="result-key";
+     k.textContent=key;
+     const v=document.createElement("div");
+     v.className="result-value";
+     v.textContent=String(val);
+     row.append(k,v);
+     output.appendChild(row);
+    }
+   });
+  }else{
+   output.textContent=String(obj);
+  }
+ }
+ add(data);
+}
+
+async function run(){
+ if(!selected)return;
+ if(selected==="history"){
+  await loadHistory();
+  return;
+ }
+ const text=value.value.trim();
+ if(selected!=="myip" && !text){
+  output.textContent="Vui lòng nhập dữ liệu.";
+  return;
+ }
+ searchBtn.disabled=true;
+ searchBtn.textContent="ĐANG TRA CỨU...";
+ output.textContent="Đang kết nối nguồn dữ liệu...";
+ try{
+  const response=await fetch("/api/lookup",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({type:selected,value:text})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Tra cứu thất bại.");
+  render(data.result);
+ }catch(error){
+  output.textContent="Lỗi: "+error.message;
+ }finally{
+  searchBtn.disabled=false;
+  searchBtn.textContent="BẮT ĐẦU TRA CỨU";
+ }
+}
+
+async function loadHistory(){
+ output.textContent="Đang tải lịch sử...";
+ try{
+  const response=await fetch("/api/history");
+  const data=await response.json();
+  if(!data.length){
+   output.textContent="Chưa có lịch sử tra cứu.";
+   return;
+  }
+  render(data);
+ }catch(error){
+  output.textContent="Không tải được lịch sử.";
+ }
+}
+
+searchBtn.addEventListener("click",run);
+value.addEventListener("keydown",e=>{
+ if(e.key==="Enter")run();
+});
+</script>
+</body>
+</html>
