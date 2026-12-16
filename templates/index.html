@@ -4,153 +4,272 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MÂY - GhostTrack Pro</title>
+<title>TOOLCDVIP | MÂY TERMINAL</title>
 <style>
 *{box-sizing:border-box}
+:root{
+ --green:#00ff88;
+ --green2:#00bd68;
+ --bg:#020805;
+ --panel:#06130c;
+ --border:#10552e;
+}
 body{
- margin:0;background:#090b16;color:#eee;
- font-family:Arial,sans-serif;
+ margin:0;background:var(--bg);color:var(--green);
+ font-family:Consolas,"Courier New",monospace;
+ min-height:100vh;
+ background-image:
+ linear-gradient(rgba(0,255,100,.035) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(0,255,100,.025) 1px,transparent 1px);
+ background-size:25px 25px;
+}
+body:after{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(
+ transparent 0px,rgba(0,255,100,.025) 1px,
+ transparent 3px,transparent 5px);
 }
 header{
- padding:22px;text-align:center;
- background:linear-gradient(135deg,#171b38,#35145c);
- border-bottom:1px solid #6040a0;
+ text-align:center;padding:28px 12px;
+ background:linear-gradient(180deg,#061b0e,#020805);
+ border-bottom:1px solid var(--border);
+ box-shadow:0 5px 25px #00ff8818;
 }
-header h1{margin:0;color:#c8a4ff;font-size:32px}
-header p{color:#bbb;font-size:13px}
-.container{max-width:950px;margin:auto;padding:18px}
+header h1{
+ margin:0;font-size:clamp(30px,7vw,48px);
+ letter-spacing:7px;color:var(--green);
+ text-shadow:0 0 8px var(--green),0 0 25px #00ff8877;
+}
+header p{font-size:12px;color:#72c99a;letter-spacing:2px}
+.status{font-size:11px;color:#00bd68}
+.dot{
+ display:inline-block;width:7px;height:7px;
+ border-radius:50%;background:var(--green);
+ box-shadow:0 0 9px var(--green);margin-right:7px;
+}
+.container{max-width:1000px;margin:auto;padding:18px}
 .panel{
- background:#141729;border:1px solid #292e4d;
- border-radius:14px;padding:18px;margin-bottom:18px;
+ background:rgba(4,17,9,.95);
+ border:1px solid var(--border);
+ border-radius:5px;padding:18px;margin-bottom:16px;
+ box-shadow:0 0 15px #00ff880a;
 }
-h2{font-size:18px;color:#c5a0ff;margin-top:0}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:10px;
+h2{
+ font-size:14px;color:var(--green);
+ border-bottom:1px solid #14552e;
+ padding-bottom:12px;margin-top:0;
+ letter-spacing:1px;
 }
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 button{
- border:1px solid #4a3977;background:#201b3b;
- color:#eee;padding:14px 8px;border-radius:10px;
- cursor:pointer;font-size:14px;
+ font-family:inherit;cursor:pointer;
+ border:1px solid #126039;
+ background:#061b0e;color:#69e9a1;
+ padding:13px 8px;border-radius:3px;
+ font-size:12px;transition:.2s;
 }
-button:hover{background:#39235f}
-button.active{background:#6135a0;border-color:#b58aff}
+button:hover,button.active{
+ background:#0b3b20;color:#fff;
+ border-color:var(--green);
+ box-shadow:0 0 12px #00ff8844;
+}
 input{
- width:100%;padding:14px;margin:12px 0;
- border-radius:9px;border:1px solid #454768;
- background:#090e20;color:white;font-size:15px;
+ width:100%;padding:15px;margin:12px 0;
+ background:#010704;border:1px solid #176139;
+ color:var(--green);font:14px Consolas,monospace;
+ outline:none;border-radius:3px;
 }
+input:focus{box-shadow:0 0 12px #00ff8833}
+input::placeholder{color:#397653}
 .primary{
- width:100%;background:#7543ba;
- font-weight:bold;border:0;
+ width:100%;background:#06351b;
+ border:1px solid var(--green);
+ color:var(--green);font-weight:bold;
+ padding:15px;letter-spacing:2px;
 }
+.primary:hover{background:#08743a}
+.primary:disabled{opacity:.5;cursor:wait}
+.small{font-size:11px;color:#568568;line-height:1.6}
 #output{
- white-space:pre-wrap;overflow-wrap:anywhere;
- line-height:1.65;font-size:14px;color:#d5d8ed;
+ min-height:110px;white-space:pre-wrap;
+ overflow-wrap:anywhere;line-height:1.7;
+ font-size:13px;color:#8dffb8;
 }
 .result-row{
- padding:10px 0;border-bottom:1px solid #292e42;
+ padding:10px 0;border-bottom:1px solid #10351f;
+ animation:appear .25s ease;
 }
-.result-key{color:#b99aff;font-weight:bold}
-.result-value{overflow-wrap:anywhere}
-.small{font-size:12px;color:#888}
-@media(max-width:450px){
- .container{padding:12px}
+.result-key{color:#00ff88;font-weight:bold}
+.result-value{color:#b5ffce;overflow-wrap:anywhere}
+.terminal-head{
+ display:flex;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;
+ color:#55b77d;font-size:10px;margin-bottom:12px;
+}
+.cursor{
+ display:inline-block;width:8px;height:15px;
+ background:var(--green);vertical-align:middle;
+ animation:blink .7s infinite;
+}
+@keyframes blink{50%{opacity:0}}
+@keyframes appear{
+ from{opacity:0;transform:translateY(5px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:600px){
+ .container{padding:10px}
  .grid{grid-template-columns:repeat(2,1fr)}
- header{padding:18px}
+ .panel{padding:13px}
 }
 </style>
 </head>
 <body>
 <header>
- <h1>MÂY</h1>
- <p>GHOSTTRACK PRO · PUBLIC OSINT TOOL</p>
- <p>TRA CỨU DỮ LIỆU CÔNG KHAI</p>
+ <h1>TOOLCDVIP</h1>
+ <p>MÂY // GHOSTTRACK PRO</p>
+ <div class="status"><span class="dot"></span>SYSTEM ONLINE · PUBLIC OSINT</div>
 </header>
 
 <main class="container">
  <section class="panel">
-  <h2>Chức năng tra cứu</h2>
+  <div class="terminal-head">
+   <span>ROOT@TOOLCDVIP:~# MENU</span>
+   <span>9 MODULES LOADED</span>
+  </div>
+  <h2>[ SELECT MODULE ]</h2>
   <div class="grid" id="menu">
-   <button data-type="ip">01 · Tra cứu IP</button>
-   <button data-type="myip">02 · IP của tôi</button>
-   <button data-type="phone">03 · Số điện thoại</button>
-   <button data-type="username">04 · Username</button>
-   <button data-type="email">05 · Email</button>
-   <button data-type="dns">06 · DNS Lookup</button>
-   <button data-type="rdap">07 · WHOIS / RDAP</button>
-   <button data-type="ssl">08 · Kiểm tra SSL</button>
-   <button data-type="history">09 · Lịch sử tra cứu</button>
+   <button data-type="ip">[01] IP LOOKUP</button>
+   <button data-type="myip">[02] MY IP</button>
+   <button data-type="phone">[03] PHONE CHECK</button>
+   <button data-type="username">[04] USERNAME</button>
+   <button data-type="email">[05] EMAIL CHECK</button>
+   <button data-type="dns">[06] DNS LOOKUP</button>
+   <button data-type="rdap">[07] RDAP LOOKUP</button>
+   <button data-type="ssl">[08] SSL CHECK</button>
+   <button data-type="history">[09] HISTORY</button>
   </div>
  </section>
 
- <section class="panel" id="searchPanel">
-  <h2 id="selectedTitle">Chọn chức năng để bắt đầu</h2>
-  <input id="value" placeholder="Nhập dữ liệu cần tra cứu..." autocomplete="off">
-  <button class="primary" id="searchBtn">BẮT ĐẦU TRA CỨU</button>
-  <p class="small">Chỉ sử dụng với dữ liệu công khai hoặc dữ liệu bạn được phép kiểm tra.</p>
+ <section class="panel">
+  <div class="terminal-head">
+   <span>ROOT@TOOLCDVIP:~# INPUT</span>
+   <span>AWAITING COMMAND</span>
+  </div>
+  <h2 id="selectedTitle">[ SYSTEM READY ]</h2>
+  <input id="value" placeholder="Nhập dữ liệu cần kiểm tra..." autocomplete="off">
+  <button class="primary" id="searchBtn">EXECUTE COMMAND</button>
+  <p class="small">Chỉ kiểm tra dữ liệu công khai hoặc dữ liệu bạn được phép sử dụng.</p>
  </section>
 
  <section class="panel">
-  <h2>Kết quả tra cứu</h2>
-  <div id="output">Chưa có kết quả.</div>
+  <div class="terminal-head">
+   <span>ROOT@TOOLCDVIP:~# OUTPUT</span>
+   <span id="outputStatus">WAITING...</span>
+  </div>
+  <h2>[ TERMINAL OUTPUT ]</h2>
+  <div id="output">TOOLCDVIP SYSTEM INITIALIZED...
+Chọn một module để bắt đầu.<span class="cursor"></span></div>
  </section>
 </main>
 
 <script>
 const titles={
- ip:"Tra cứu thông tin IP",
- myip:"Xem IP công khai của tôi",
- phone:"Kiểm tra số điện thoại",
- username:"Kiểm tra Username",
- email:"Kiểm tra Email",
- dns:"Tra cứu DNS",
- rdap:"WHOIS / RDAP",
- ssl:"Kiểm tra chứng chỉ SSL",
- history:"Lịch sử tra cứu"
+ ip:"IP INTELLIGENCE",
+ myip:"PUBLIC IP DETECTION",
+ phone:"PHONE NUMBER METADATA",
+ username:"PUBLIC USERNAME CHECK",
+ email:"EMAIL VALIDATION",
+ dns:"DNS RECORD LOOKUP",
+ rdap:"RDAP DOMAIN LOOKUP",
+ ssl:"SSL CERTIFICATE CHECK",
+ history:"SEARCH HISTORY"
 };
 
 let selected="";
-
+let typingTimer=null;
 const value=document.getElementById("value");
 const output=document.getElementById("output");
 const title=document.getElementById("selectedTitle");
 const searchBtn=document.getElementById("searchBtn");
+const outputStatus=document.getElementById("outputStatus");
+
+function typeText(text,element,delay=12){
+ clearInterval(typingTimer);
+ element.textContent="";
+ let i=0;
+ typingTimer=setInterval(()=>{
+  element.textContent+=text.charAt(i);
+  i++;
+  if(i>=text.length){
+   clearInterval(typingTimer);
+   element.innerHTML="";
+   element.textContent=text;
+  }
+ },delay);
+}
+
+function terminalMessage(text){
+ clearInterval(typingTimer);
+ output.textContent="";
+ const line=document.createElement("span");
+ output.appendChild(line);
+ const cursor=document.createElement("span");
+ cursor.className="cursor";
+ output.appendChild(cursor);
+ let i=0;
+ typingTimer=setInterval(()=>{
+  line.textContent+=text.charAt(i++);
+  if(i>=text.length){
+   clearInterval(typingTimer);
+   cursor.remove();
+  }
+ },15);
+}
 
 document.querySelectorAll("#menu button").forEach(button=>{
  button.addEventListener("click",()=>{
   selected=button.dataset.type;
-  document.querySelectorAll("#menu button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll("#menu button")
+   .forEach(b=>b.classList.remove("active"));
   button.classList.add("active");
-  title.textContent=titles[selected];
+  title.textContent="[ "+titles[selected]+" ]";
   value.style.display=selected==="history"?"none":"block";
   searchBtn.style.display=selected==="history"?"none":"block";
   value.value="";
-  output.textContent="Sẵn sàng tra cứu.";
+  outputStatus.textContent="READY";
+  terminalMessage("> MODULE "+selected.toUpperCase()+" LOADED...\n> SYSTEM READY.");
  });
 });
 
 function render(data){
+ clearInterval(typingTimer);
  output.innerHTML="";
- function add(obj){
+
+ function add(obj,depth=0){
   if(obj===null || obj===undefined)return;
+
   if(typeof obj==="object"){
    Object.entries(obj).forEach(([key,val])=>{
-    if(typeof val==="object" && val!==null){
+    if(val===null || val===undefined)return;
+
+    if(typeof val==="object"){
      const heading=document.createElement("div");
      heading.className="result-row result-key";
-     heading.textContent=key;
+     heading.textContent="[ "+key+" ]";
      output.appendChild(heading);
-     add(val);
+     add(val,depth+1);
     }else{
      const row=document.createElement("div");
      row.className="result-row";
+
      const k=document.createElement("div");
      k.className="result-key";
-     k.textContent=key;
+     k.textContent="> "+key;
+
      const v=document.createElement("div");
      v.className="result-value";
      v.textContent=String(val);
+
      row.append(k,v);
      output.appendChild(row);
     }
@@ -160,51 +279,89 @@ function render(data){
   }
  }
  add(data);
+ typeRows();
+}
+
+function typeRows(){
+ const rows=[...output.querySelectorAll(".result-row")];
+ rows.forEach(row=>{
+  const original=row.textContent;
+  row.style.visibility="hidden";
+  row.dataset.full=original;
+ });
+ let i=0;
+ function next(){
+  if(i>=rows.length)return;
+  const row=rows[i++];
+  row.style.visibility="visible";
+  row.style.opacity="0";
+  row.animate(
+   [{opacity:0,transform:"translateY(5px)"},
+    {opacity:1,transform:"translateY(0)"}],
+   {duration:300,fill:"forwards"}
+  );
+  setTimeout(next,90);
+ }
+ next();
 }
 
 async function run(){
  if(!selected)return;
+
  if(selected==="history"){
   await loadHistory();
   return;
  }
+
  const text=value.value.trim();
  if(selected!=="myip" && !text){
-  output.textContent="Vui lòng nhập dữ liệu.";
+  terminalMessage("> ERROR: INPUT REQUIRED.");
   return;
  }
+
  searchBtn.disabled=true;
- searchBtn.textContent="ĐANG TRA CỨU...";
- output.textContent="Đang kết nối nguồn dữ liệu...";
+ searchBtn.textContent="EXECUTING...";
+ outputStatus.textContent="PROCESSING";
+ terminalMessage("> CONNECTING TO PUBLIC DATA SOURCES...\n> PROCESSING REQUEST...\n> PLEASE WAIT.");
+
  try{
   const response=await fetch("/api/lookup",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({type:selected,value:text})
   });
+
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Tra cứu thất bại.");
+  if(!response.ok)throw new Error(data.error||"Lookup failed.");
+  if(data.success===false)throw new Error(data.error||"Lookup failed.");
+
+  outputStatus.textContent="COMPLETE";
   render(data.result);
  }catch(error){
-  output.textContent="Lỗi: "+error.message;
+  outputStatus.textContent="ERROR";
+  terminalMessage("> SYSTEM ERROR: "+error.message);
  }finally{
   searchBtn.disabled=false;
-  searchBtn.textContent="BẮT ĐẦU TRA CỨU";
+  searchBtn.textContent="EXECUTE COMMAND";
  }
 }
 
 async function loadHistory(){
- output.textContent="Đang tải lịch sử...";
+ outputStatus.textContent="LOADING";
+ terminalMessage("> ACCESSING LOCAL SEARCH HISTORY...");
  try{
   const response=await fetch("/api/history");
+  if(!response.ok)throw new Error("History request failed");
   const data=await response.json();
+  outputStatus.textContent="COMPLETE";
   if(!data.length){
-   output.textContent="Chưa có lịch sử tra cứu.";
+   terminalMessage("> NO SEARCH HISTORY FOUND.");
    return;
   }
   render(data);
  }catch(error){
-  output.textContent="Không tải được lịch sử.";
+  outputStatus.textContent="ERROR";
+  terminalMessage("> ERROR: CANNOT LOAD HISTORY.");
  }
 }
 
