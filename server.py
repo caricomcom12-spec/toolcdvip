@@ -1,4 +1,3 @@
-
 import os
 import re
 import sys
@@ -50,15 +49,24 @@ def valid_domain(raw):
     pattern = r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$"
     return domain if re.fullmatch(pattern, domain) else None
 
+TRANG_PHO_BIEN = [
+    "GitHub", "GitLab", "Instagram", "TikTok", "Reddit",
+    "Pinterest", "Twitch", "SoundCloud", "Medium", "YouTube",
+    "Twitter", "Telegram", "Steam Community (User)", "Spotify", "Roblox",
+    "DeviantArt", "Vimeo", "Patreon", "Linktree", "Snapchat"
+]
+
 def tra_username(username):
     """Chạy Sherlock và trả về {tên trang: đường dẫn}."""
     cmd = [sys.executable, "-m", "sherlock_project", username,
-           "--print-found", "--no-color", "--timeout", "10"]
+           "--print-found", "--no-color", "--timeout", "5", "--local"]
+    for site in TRANG_PHO_BIEN:
+        cmd += ["--site", site]
     env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
     partial = False
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            p = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, timeout=90)
+            p = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, timeout=30)
             out = p.stdout
             if p.returncode != 0:
                 app.logger.error("Sherlock: %s", p.stderr.decode("utf-8", "replace"))
@@ -70,7 +78,7 @@ def tra_username(username):
     found = dict(re.findall(r"^\[\+\] (.+?): (https?://\S+)", text, re.M))
     result = {"Số tài khoản tìm thấy": len(found), **found}
     if partial:
-        result["Lưu ý"] = "Quá 90 giây, danh sách có thể chưa đầy đủ."
+        result["Lưu ý"] = "Quá 30 giây, danh sách có thể chưa đầy đủ."
     return result
 
 @app.route("/")
@@ -92,7 +100,8 @@ def lookup():
     kind = str(body.get("type", "")).lower()
     value = str(body.get("value", "")).strip()
 
-    if not value or len(value) > 253:
+    # "IP của tôi" không cần nhập dữ liệu
+    if (not value and kind != "myip") or len(value) > 253:
         return jsonify({"error": "Dữ liệu nhập không hợp lệ."}), 400
 
     try:
@@ -127,9 +136,10 @@ def lookup():
             }
 
         elif kind == "myip":
-            response = SESSION.get("https://api.ipify.org", timeout=TIMEOUT)
-            response.raise_for_status()
-            result = {"IP công khai của bạn": response.text.strip()}
+            # Lấy IP của người truy cập (Render chuyển qua X-Forwarded-For)
+            forwarded = request.headers.get("X-Forwarded-For", "")
+            client_ip = forwarded.split(",")[0].strip() or request.remote_addr
+            result = {"IP công khai của bạn": client_ip}
 
         elif kind == "phone":
             parsed = phonenumbers.parse(value, "VN")
