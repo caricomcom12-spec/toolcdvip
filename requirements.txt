@@ -2,3 +2,4 @@ requests
 phonenumbers
 flask
 gunicorn
+sherlock-project
