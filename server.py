@@ -56,6 +56,11 @@ TRANG_PHO_BIEN = [
     "DeviantArt", "Vimeo", "Patreon", "Linktree", "Snapchat"
 ]
 
+EMAIL_DUNG_MOT_LAN = {
+    "mailinator.com", "guerrillamail.com", "10minutemail.com",
+    "temp-mail.org", "yopmail.com"
+}
+
 def tra_username(username):
     """Chạy Sherlock và trả về {tên trang: đường dẫn}."""
     cmd = [sys.executable, "-m", "sherlock_project", username,
@@ -80,6 +85,24 @@ def tra_username(username):
     if partial:
         result["Lưu ý"] = "Quá 30 giây, danh sách có thể chưa đầy đủ."
     return result
+
+def ban_ghi_dns(name, record_type):
+    data = get_json("https://dns.google/resolve", {"name": name, "type": record_type})
+    return [x.get("data", "") for x in data.get("Answer", [])]
+
+def kiem_tra_email(domain):
+    mx = ban_ghi_dns(domain, "MX")
+    spf = [t for t in ban_ghi_dns(domain, "TXT") if "v=spf1" in t]
+    dmarc = [t for t in ban_ghi_dns("_dmarc." + domain, "TXT") if "v=DMARC1" in t]
+    return {
+        "Định dạng email": "Đúng",
+        "Tên miền": domain,
+        "Nhận thư (MX)": mx or "Không tìm thấy MX",
+        "Email dùng một lần": "Có" if domain in EMAIL_DUNG_MOT_LAN else "Không có trong danh sách",
+        "SPF (chống giả người gửi)": spf or "Không tìm thấy",
+        "DMARC": dmarc or "Không tìm thấy",
+        "Kiểm tra rò rỉ (email của bạn)": "https://haveibeenpwned.com"
+    }
 
 @app.route("/")
 def index():
@@ -167,21 +190,12 @@ def lookup():
 
         elif kind == "email":
             match = re.fullmatch(
-                r"^[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$",
-                value
+                r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})", value
             )
             if not match:
                 return jsonify({"error": "Email không đúng định dạng."}), 400
 
-            domain = match.group(1).lower()
-            data = get_json("https://dns.google/resolve", {"name": domain, "type": "MX"})
-            records = [x.get("data") for x in data.get("Answer", [])]
-            result = {
-                "Định dạng email": "Hợp lệ",
-                "Tên miền": domain,
-                "Bản ghi MX": records,
-                "Trạng thái MX": "Có MX" if records else "Không tìm thấy MX"
-            }
+            result = kiem_tra_email(match.group(1).lower())
 
         elif kind == "dns":
             domain = valid_domain(value)
@@ -190,13 +204,7 @@ def lookup():
 
             for record_type in ["A", "AAAA", "MX", "NS", "TXT"]:
                 try:
-                    data = get_json(
-                        "https://dns.google/resolve",
-                        {"name": domain, "type": record_type}
-                    )
-                    result[record_type] = [
-                        x.get("data") for x in data.get("Answer", [])
-                    ]
+                    result[record_type] = ban_ghi_dns(domain, record_type)
                 except requests.RequestException:
                     result[record_type] = ["Không thể tra cứu"]
 
