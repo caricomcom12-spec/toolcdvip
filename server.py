@@ -1,6 +1,9 @@
 
 import os
 import re
+import sys
+import subprocess
+import tempfile
 import ssl
 import socket
 import json
@@ -46,6 +49,29 @@ def valid_domain(raw):
     domain = domain.split("/")[0].split(":")[0]
     pattern = r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$"
     return domain if re.fullmatch(pattern, domain) else None
+
+def tra_username(username):
+    """Chạy Sherlock và trả về {tên trang: đường dẫn}."""
+    cmd = [sys.executable, "-m", "sherlock_project", username,
+           "--print-found", "--no-color", "--timeout", "10"]
+    env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+    partial = False
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            p = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, timeout=90)
+            out = p.stdout
+            if p.returncode != 0:
+                app.logger.error("Sherlock: %s", p.stderr.decode("utf-8", "replace"))
+                raise ValueError("Không chạy được Sherlock.")
+        except subprocess.TimeoutExpired as e:
+            out = e.stdout or b""
+            partial = True
+    text = out.decode("utf-8", "replace")
+    found = dict(re.findall(r"^\[\+\] (.+?): (https?://\S+)", text, re.M))
+    result = {"Số tài khoản tìm thấy": len(found), **found}
+    if partial:
+        result["Lưu ý"] = "Quá 90 giây, danh sách có thể chưa đầy đủ."
+    return result
 
 @app.route("/")
 def index():
@@ -124,36 +150,10 @@ def lookup():
 
         elif kind == "username":
             username = value.lstrip("@")
-            if not re.fullmatch(r"[A-Za-z0-9._-]{1,50}", username):
+            if not re.fullmatch(r"[A-Za-z0-9._][A-Za-z0-9._-]{0,49}", username):
                 return jsonify({"error": "Username không hợp lệ."}), 400
 
-            platforms = {
-                "GitHub": f"https://github.com/{username}",
-                "Instagram": f"https://www.instagram.com/{username}/",
-                "TikTok": f"https://www.tiktok.com/@{username}",
-                "Reddit": f"https://www.reddit.com/user/{username}/",
-                "Pinterest": f"https://www.pinterest.com/{username}/",
-                "Twitch": f"https://www.twitch.tv/{username}",
-                "SoundCloud": f"https://soundcloud.com/{username}",
-                "Medium": f"https://medium.com/@{username}",
-                "YouTube": f"https://www.youtube.com/@{username}"
-            }
-
-            result = {}
-            for name, url in platforms.items():
-                try:
-                    response = SESSION.get(url, timeout=TIMEOUT, allow_redirects=True)
-                    if response.status_code == 200:
-                        status = "Có phản hồi HTTP 200 - cần kiểm tra lại"
-                    elif response.status_code == 404:
-                        status = "HTTP 404 - không tìm thấy trang"
-                    elif response.status_code in (403, 429):
-                        status = "Bị giới hạn - chưa xác minh"
-                    else:
-                        status = f"HTTP {response.status_code} - chưa xác minh"
-                    result[name] = {"trạng thái": status, "đường dẫn": url}
-                except requests.RequestException:
-                    result[name] = {"trạng thái": "Lỗi kết nối", "đường dẫn": url}
+            result = tra_username(username)
 
         elif kind == "email":
             match = re.fullmatch(
